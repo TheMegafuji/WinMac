@@ -21,7 +21,7 @@ use windows_sys::Win32::System::LibraryLoader::{GetModuleHandleW, GetProcAddress
 
 /// The library's version of the entries, structs and stream commands;
 /// raised with any change (tools/macos/metal-bridge.sh has the same).
-pub(crate) const ABI: u64 = 44;
+pub(crate) const ABI: u64 = 45;
 
 /// The library's entries, by their index in `__wine_unix_call_funcs`.
 #[derive(Clone, Copy, Debug)]
@@ -62,6 +62,7 @@ pub(crate) enum Call {
     MemoryWritable = 31,
     ReleaseBatch = 32,
     AliasNamed = 33,
+    ExtOverlay = 34,
 }
 
 /// Entry 26 (`archive_stats`): binary archive and Metal 4 / Metal 3 compiler summary.
@@ -183,6 +184,27 @@ pub(crate) struct PanelArgs {
     pub(crate) place: u64,
     pub(crate) inset: u64,
     pub(crate) value: u64,
+    pub(crate) ok: u64,
+}
+
+/// `ext_overlay`'s: a plugin's overlay (`super::external_overlay`). `op` 0 makes a texture of `pixels` (its number
+/// in `handle`), 1 gives `handle` up, 2 sets the list of triangles drawn over every present.
+#[repr(C)]
+#[derive(Default, Clone, Copy, Debug)]
+pub(crate) struct ExtOverlayArgs {
+    pub(crate) op: u64,
+    pub(crate) handle: u64,
+    pub(crate) width: u64,
+    pub(crate) height: u64,
+    pub(crate) pixels: u64,
+    pub(crate) verts: u64,
+    pub(crate) vert_count: u64,
+    pub(crate) indices: u64,
+    pub(crate) index_count: u64,
+    pub(crate) cmds: u64,
+    pub(crate) cmd_count: u64,
+    pub(crate) view_w: f32,
+    pub(crate) view_h: f32,
     pub(crate) ok: u64,
 }
 

@@ -60,6 +60,8 @@ mod title_code;
 #[cfg(any(windows, target_os = "macos"))]
 mod translate;
 #[cfg(windows)]
+mod overlay_abi;
+#[cfg(windows)]
 mod weather;
 
 use std::num::NonZeroUsize;

@@ -182,7 +182,7 @@ typedef uint32_t NTSTATUS;
 typedef uint64_t u64;
 
 // Raised whenever an entry, an argument struct or a stream command changes.
-#define ABI 44
+#define ABI 45
 
 static id<MTLDevice> device;
 static id<MTLCommandQueue> queue;
@@ -1745,6 +1745,8 @@ static NTSTATUS panel(void *p)
     return 0;
 }
 
+#include "ext-overlay.h"
+
 // Draw panels over the picture using the counter's vertex program to position them.
 static void draw_panels(id<MTLRenderCommandEncoder> encoder, MTLViewport viewport)
 {
@@ -2778,6 +2780,7 @@ static NTSTATUS present(void *p)
                                     [ienc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:6];
                                 }
                                 draw_panels(ienc, iviewport);
+                                draw_ext_overlay(ienc, iviewport);
                                 [ienc updateFence:fence afterStages:MTLRenderStageFragment];
                                 [ienc endEncoding];
 
@@ -2929,6 +2932,7 @@ static NTSTATUS present(void *p)
             [encoder drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:6];
         }
         draw_panels(encoder, viewport);
+        draw_ext_overlay(encoder, viewport);
         [encoder updateFence:fence afterStages:MTLRenderStageFragment];
         [encoder endEncoding];
         if (replay_request(a->frame)) {
@@ -9280,6 +9284,7 @@ __attribute__((visibility("default"))) const void *__wine_unix_call_funcs[] = {
     memory_writable,
     release_batch,
     alias_named,
+    ext_overlay,
 };
 OBJC
 /usr/bin/clang -include "$out/winmac-family.h" -arch "$clang_arch" "$@" -O2 -g -fobjc-arc -fvisibility=hidden \

@@ -176,6 +176,8 @@ mod native_write_dests;
 pub(crate) mod metal;
 #[cfg(any(windows, target_os = "macos"))]
 pub use metal::use_cache as use_metal_cache;
+#[cfg(windows)]
+pub use metal::external_overlay;
 #[cfg(any(windows, test))]
 mod metal_pass_samples;
 #[cfg(any(windows, test))]
