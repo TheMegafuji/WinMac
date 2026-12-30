@@ -8,7 +8,7 @@ tmp="$(mktemp -d "${TMPDIR:-/tmp}/winmac-ext-overlay.XXXXXX")"
 trap 'rm -rf "$tmp"' EXIT
 
 # The HDR10 colour conversion as the bridge has it, without its questions to the screens.
-sed -n '/^static MTLPixelFormat hdr_present_format(/,/^}/p; /^static NSString \*const OUT_COLOUR_SOURCE/,/;$/p; /^static id<MTLLibrary> hdr_library(/,/^}/p' \
+sed -n '/^#define HDR_[A-Z_]*WHITE /p; /^static NSString \*hdr_pq_lut_source(/,/^}/p; /^static MTLPixelFormat hdr_present_format(/,/^}/p; /^static NSString \*const OUT_COLOUR_SOURCE/,/;$/p; /^static id<MTLLibrary> hdr_library(/,/^}/p' \
     "$root/tools/metal/bridge/hdr.h" > "$tmp/hdr-part.h"
 grep -q hdr_library "$tmp/hdr-part.h"
 
@@ -185,7 +185,7 @@ static void run(int mtl4)
     ext_overlay(&gone);
 }
 
-// White at 203 nits is 0.5807 in PQ, in every channel.
+// White is brought to HDR_LAYER_WHITE (100 nits): 0.5081 in PQ, in every channel.
 static void run_hdr(int mtl4)
 {
     u64 white = texture(0xFFFFFFFF);
@@ -196,7 +196,7 @@ static void run_hdr(int mtl4)
     draw(mtl4, (MTLViewport){ 0, 0, W, H, 0, 1 });
     uint32_t p;
     memcpy(&p, px[2][2], 4);
-    for (int c = 0; c < 3; c++) CHECK(abs((int)(p >> (c * 10) & 1023) - 594) <= 2);
+    for (int c = 0; c < 3; c++) CHECK(abs((int)(p >> (c * 10) & 1023) - 520) <= 2);
 }
 
 int main(void)
